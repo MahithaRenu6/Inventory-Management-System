@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Inventory Management System</title>
+<style>
+body{
+    font-family: Arial;
+    background:#eef2f3;
+    margin:0;
+}
+header{
+    background:#1e272e;
+    color:white;
+    padding:15px;
+    text-align:center;
+}
+.container{
+    max-width:1000px;
+    margin:20px auto;
+    background:white;
+    padding:20px;
+    border-radius:8px;
+}
+input,select,button{
+    padding:8px;
+    margin:5px 0;
+    width:100%;
+}
+button{
+    background:#0984e3;
+    color:white;
+    border:none;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+th{
+    background:#dfe6e9;
+}
+.low{
+    color:red;
+    font-weight:bold;
+}
+.delete{
+    background:#d63031;
+}
+</style>
+</head>
+
+<body>
+<header>
+<h1>Inventory Management System</h1>
+<p>Stock | Products | Monitoring</p>
+</header>
+
+<div class="container">
+<h2>Add Product</h2>
+
+<input id="name" placeholder="Product Name">
+<input id="category" placeholder="Category">
+<input id="price" type="number" placeholder="Price">
+<input id="qty" type="number" placeholder="Quantity">
+<button onclick="addProduct()">Add to Inventory</button>
+
+<h2>Inventory Dashboard</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Category</th>
+<th>Price</th>
+<th>Quantity</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+</div>
+
+<script>
+let inventory = JSON.parse(localStorage.getItem("inventory")) || [];
+
+function addProduct(){
+    let p = {
+        name:name.value,
+        category:category.value,
+        price:price.value,
+        qty:qty.value
+    };
+    if(!p.name || !p.category || !p.price || !p.qty) return;
+    inventory.push(p);
+    localStorage.setItem("inventory",JSON.stringify(inventory));
+    render();
+    name.value=category.value=price.value=qty.value="";
+}
+
+function remove(i){
+    inventory.splice(i,1);
+    localStorage.setItem("inventory",JSON.stringify(inventory));
+    render();
+}
+
+function render(){
+    table.innerHTML="";
+    inventory.forEach((p,i)=>{
+        let status = p.qty<5 ? "Low Stock":"Available";
+        let cls = p.qty<5 ? "low":"";
+        table.innerHTML+=`
+        <tr>
+        <td>${p.name}</td>
+        <td>${p.category}</td>
+        <td>${p.price}</td>
+        <td>${p.qty}</td>
+        <td class="${cls}">${status}</td>
+        <td><button class="delete" onclick="remove(${i})">Delete</button></td>
+        </tr>`;
+    });
+}
+render();
+</script>
+</body>
+</html>
